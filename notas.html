@@ -1493,6 +1493,22 @@ style="
         </div>
     </div>
 
+
+    <!-- Modal de selección de notas para SER / SABER / HACER -->
+    <div class="modal" id="modalNotasDimension">
+        <div class="modal-content">
+            <div class="modal-title" id="tituloModalNotasDimension">Asignar notas</div>
+            <p id="mensajeModalNotasDimension" style="color:#52627a;font-size:14px;line-height:1.5;margin-bottom:18px;">
+                Seleccione qué nota desea colocar en todas las actividades de esta dimensión.
+            </p>
+            <div class="modal-buttons" style="display:flex;flex-direction:column;gap:10px;">
+                <button class="btn btn-primary" type="button" style="width:100%;" onclick="aplicarNotaSeleccionadaDimension(1)">Colocar nota = 1</button>
+                <button class="btn btn-success" type="button" style="width:100%;" onclick="aplicarNotaSeleccionadaDimension('MAX')">Colocar nota máxima</button>
+                <button class="btn btn-danger" type="button" style="width:100%;" onclick="cancelarNotasDimension()">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Delete Confirmation Modal -->
     <div class="modal" id="deleteModal">
         <div class="modal-content">
@@ -2337,106 +2353,63 @@ box-sizing:border-box;
         }
 
         // ============================================================
-        // CHECK DE NOTAS VACÍAS POR DIMENSIÓN
-      // ============================================================
-// CHECK DE NOTAS VACÍAS POR DIMENSIÓN
+// CHECK DE NOTAS POR DIMENSIÓN: SER / SABER / HACER
 // ============================================================
 
+let edicionNotasDimensionPendiente = null;
+
+// Al marcar el check se muestran las tres opciones para esa dimensión.
 function confirmarNotaVacia(dimension, notaMaxima, checkbox) {
+    if (!checkbox.checked) return;
 
-    // Si se está desmarcando, no hacer nada
-    if (!checkbox.checked) {
-        return;
-    }
+    const nombres = { ser: 'SER', saber: 'SABER', hacer: 'HACER' };
+    edicionNotasDimensionPendiente = { dimension, notaMaxima, checkbox };
 
-    const nombres = {
-        ser: 'SER',
-        saber: 'SABER',
-        hacer: 'HACER'
-    };
-
-    const confirmar = confirm(
-        `¿Está seguro de colocar ${notaMaxima} en todas las notas vacías de ${nombres[dimension]}?`
-    );
-
-    if (confirmar) {
-
-        // Aplicar la nota máxima solamente a las notas vacías
-        aplicarNotaVacia(dimension, notaMaxima, true);
-
-    } else {
-
-        // Si cancela, quitar el check
-        checkbox.checked = false;
-    }
+    document.getElementById('tituloModalNotasDimension').textContent =
+        `ASIGNAR NOTAS ${nombres[dimension]}`;
+    document.getElementById('mensajeModalNotasDimension').textContent =
+        `Elija una opción para ${nombres[dimension]}. SOLO se modificarán las actividades cuya nota esté en 0 o vacía. Las notas que ya tienen cualquier otro valor se conservarán sin cambios. Nota máxima: ${notaMaxima}.`;
+    document.getElementById('modalNotasDimension').classList.add('show');
 }
 
+// Opción 1: asigna 1. Opción 2: asigna el máximo de la dimensión.
+function aplicarNotaSeleccionadaDimension(opcion) {
+    if (!edicionNotasDimensionPendiente) return;
 
-// ============================================================
-// HACER VISIBLE LA FUNCIÓN PARA EL HTML
-// IMPORTANTE PORQUE EL SCRIPT PRINCIPAL ES type="module"
-// ============================================================
+    const { dimension, notaMaxima } = edicionNotasDimensionPendiente;
+    const nota = opcion === 'MAX' ? notaMaxima : 1;
 
-window.confirmarNotaVacia = confirmarNotaVacia;
+    if (!notasData[dimension]) notasData[dimension] = {};
+    Object.keys(notasData[dimension]).forEach(actividad => {
+        const valorActual = notasData[dimension][actividad];
+        const estaVaciaOCero = valorActual === null || valorActual === undefined ||
+            String(valorActual).trim() === '' || Number(valorActual) === 0;
 
-
-// ============================================================
-// SER   -> 10
-// SABER -> 45
-// HACER -> 40
-// ============================================================
-
-function aplicarNotaVacia(dimension, notaMaxima, marcado) {
-
-    if (!marcado || !notasData[dimension]) {
-        return;
-    }
-
-    let cantidad = 0;
-
-    Object.keys(notasData[dimension]).forEach(nombre => {
-
-        const valor = notasData[dimension][nombre];
-
-        // ====================================================
-        // CONSIDERAR COMO VACÍA:
-        //
-        // 1. ""
-        // 2. null
-        // 3. undefined
-        // 4. 0
-        // ====================================================
-
-        if (
-            valor === '' ||
-            valor === null ||
-            valor === undefined ||
-            Number(valor) === 0
-        ) {
-
-            notasData[dimension][nombre] = notaMaxima;
-            cantidad++;
+        // No tocar notas que ya tienen un valor distinto de 0 o vacío.
+        if (estaVaciaOCero) {
+            notasData[dimension][actividad] = nota;
         }
     });
 
-
-    // ====================================================
-    // MOSTRAR INMEDIATAMENTE LAS NOTAS EN PANTALLA
-    // ====================================================
-
-    renderizarDimension(
-        dimension,
-        dimension.toUpperCase(),
-        notaMaxima
-    );
-
-
-    // ====================================================
-    // RECALCULAR PROMEDIOS Y NOTA FINAL
-    // ====================================================
-
+    renderizarDimension(dimension, dimension.toUpperCase(), notaMaxima);
     calcularTotal();
+
+    edicionNotasDimensionPendiente = null;
+    document.getElementById('modalNotasDimension').classList.remove('show');
 }
+
+// Cancelar no cambia ninguna nota y desmarca el check.
+function cancelarNotasDimension() {
+    if (edicionNotasDimensionPendiente?.checkbox) {
+        edicionNotasDimensionPendiente.checkbox.checked = false;
+    }
+    edicionNotasDimensionPendiente = null;
+    document.getElementById('modalNotasDimension').classList.remove('show');
+}
+
+window.confirmarNotaVacia = confirmarNotaVacia;
+window.aplicarNotaSeleccionadaDimension = aplicarNotaSeleccionadaDimension;
+window.cancelarNotasDimension = cancelarNotasDimension;
 
         function deleteActivity(dimension, nombre) {
             deleteTarget = { dimension, nombre };
@@ -3087,7 +3060,6 @@ function toggleNotaTrimestral() {
 
       window.updateActivityName = updateActivityName;
 window.updateActivityValue = updateActivityValue;
-window.aplicarNotaVacia = aplicarNotaVacia;
 window.deleteActivity = deleteActivity;
 window.confirmDelete = confirmDelete;
 window.addActivity = addActivity;
