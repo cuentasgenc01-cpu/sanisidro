@@ -4783,7 +4783,8 @@ async function abrirModalEditarNotas(trimestre, curso) {
         }
 
         if (btnDescargarModal) {
-            btnDescargarModal.disabled = !(trimestre && tutorCursoDescarga);
+            // btnDescargarModal.disabled = !(trimestre && tutorCursoDescarga);
+            btnDescargarModal.disabled = true;
         }
     }
 
