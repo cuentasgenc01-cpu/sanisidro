@@ -1326,7 +1326,8 @@ async function proceedToSaveExcel() {
             document.getElementById('btnDescargarNotasTutorModal');
 
         if (btnDescargarModal && trimestre && tutorCursoDescarga) {
-            btnDescargarModal.disabled = false;
+     // btnDescargarModal.disabled = false;
+               btnDescargarModal.disabled = true;
         }
 
     } catch (error) {
