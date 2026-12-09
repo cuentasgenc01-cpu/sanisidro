@@ -1342,8 +1342,8 @@ async function proceedToSaveExcel() {
             document.getElementById('btnDescargarNotasTutorModal');
 
         if (btnDescargarModal && trimestre && tutorCursoDescarga) {
-     // btnDescargarModal.disabled = false;
-               btnDescargarModal.disabled = true;
+     btnDescargarModal.disabled = false;
+     //          btnDescargarModal.disabled = true;
         }
 
     } catch (error) {
@@ -4845,8 +4845,8 @@ async function abrirModalEditarNotas(trimestre, curso) {
         }
 
         if (btnDescargarModal) {
-            // btnDescargarModal.disabled = !(trimestre && tutorCursoDescarga);
-            btnDescargarModal.disabled = true;
+             btnDescargarModal.disabled = !(trimestre && tutorCursoDescarga);
+            //btnDescargarModal.disabled = true;
         }
     }
 
