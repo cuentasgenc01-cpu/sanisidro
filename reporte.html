@@ -2075,37 +2075,57 @@ async function proceedToSaveExcel() {
             }
 
             // En TERCERO, recalcular el promedio mientras se escribe la nota.
-            if (String(trimestreEditandoActual).toUpperCase() === 'TERCERO') {
-                const inputPrimero = document.getElementById('inputPrimeroEditar');
-                const inputSegundo = document.getElementById('inputSegundoEditar');
-                const inputPromedio = document.getElementById('inputPromedioEditar');
+// En TERCERO, recalcular el promedio mientras se escribe la nota.
+if (String(trimestreEditandoActual).toUpperCase() === 'TERCERO') {
 
-                const convertirNota = valor => {
-                    if (valor === null || valor === undefined ||
-                        String(valor).trim() === '' || valor === '-') return null;
-                    const numero = Number(valor);
-                    return Number.isFinite(numero) ? numero : null;
-                };
+    const inputPrimero = document.getElementById('inputPrimeroEditar');
+    const inputSegundo = document.getElementById('inputSegundoEditar');
+    const inputPromedio = document.getElementById('inputPromedioEditar');
 
-                const notas = [
-                    convertirNota(inputPrimero.value),
-                    convertirNota(inputSegundo.value),
-                    convertirNota(this.value)
-                ].filter(valor => valor !== null);
+    const convertirNota = valor => {
+        if (
+            valor === null ||
+            valor === undefined ||
+            String(valor).trim() === '' ||
+            valor === '-'
+        ) {
+            return null;
+        }
 
-                if (notas.length > 0) {
-                    const promedio = Math.round(
-                        notas.reduce((total, nota) => total + nota, 0) / notas.length
-                    );
-                    inputPromedio.value = promedio;
-                    inputPromedio.classList.toggle('text-red-600', promedio < 51);
-                    inputPromedio.classList.toggle('text-blue-700', promedio >= 51);
-                } else {
-                    inputPromedio.value = '-';
-                    inputPromedio.classList.remove('text-red-600');
-                    inputPromedio.classList.add('text-blue-700');
-                }
-            }
+        const numero = Number(valor);
+        return Number.isFinite(numero) ? numero : null;
+    };
+
+    // Obtener las tres notas
+    const notaPrimero = convertirNota(inputPrimero.value);
+    const notaSegundo = convertirNota(inputSegundo.value);
+    const notaTercero = convertirNota(this.value);
+
+    // SOLAMENTE calcular cuando existan las tres notas
+    if (
+        notaPrimero !== null &&
+        notaSegundo !== null &&
+        notaTercero !== null
+    ) {
+
+        const promedio = Math.round(
+            (notaPrimero + notaSegundo + notaTercero) / 3
+        );
+
+        inputPromedio.value = promedio;
+
+        inputPromedio.classList.toggle('text-red-600', promedio < 51);
+        inputPromedio.classList.toggle('text-blue-700', promedio >= 51);
+
+    } else {
+
+        // Si falta alguna nota, dejar el promedio vacío
+        inputPromedio.value = '';
+
+        inputPromedio.classList.remove('text-red-600');
+        inputPromedio.classList.remove('text-blue-700');
+    }
+}
         });
 
         document.getElementById('adminInputProfesor').addEventListener('change', async (e) => {
@@ -2991,11 +3011,16 @@ async function proceedToSaveExcel() {
             inputPrimero.value = primero === null ? '-' : primero;
             inputSegundo.value = segundo === null ? '-' : segundo;
 
-            const notasValidas = [primero, segundo].filter(valor => valor !== null);
-            if (notasValidas.length) {
-                const promedio = Math.round(notasValidas.reduce((a, b) => a + b, 0) / notasValidas.length);
-                inputPromedio.value = promedio;
-                inputPromedio.classList.toggle('text-red-600', promedio < 51);
+          // PROMEDIAR PRIMERO + SEGUNDO + TERCERO
+const tercero = mostrarNota(inputNota.value);
+
+// Verificar que existan las TRES notas
+if (primero !== null && segundo !== null && tercero !== null) {
+
+    const promedio = Math.round((primero + segundo + tercero) / 3);
+
+    inputPromedio.value = promedio;
+                    inputPromedio.classList.toggle('text-red-600', promedio < 51);
                 inputPromedio.classList.toggle('text-blue-700', promedio >= 51);
             } else {
                 inputPromedio.value = '-';
